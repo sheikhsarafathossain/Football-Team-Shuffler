@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Football Team Shuffler</title>
+    <style>
+      :root {
+        /* Permanent Dark Mode Variables */
+        --bg-gradient: linear-gradient(
+          135deg,
+          #0f2027 0%,
+          #203a43 50%,
+          #2c5364 100%
+        );
+        --glass-bg: rgba(16, 24, 39, 0.6);
+        --glass-border: rgba(255, 255, 255, 0.1);
+        --text-color: #f3f4f6;
+        --input-bg: rgba(31, 41, 55, 0.6);
+        --btn-primary: #6366f1;
+        --btn-hover: #818cf8;
+        --btn-text: #ffffff;
+        --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family:
+          "Inter",
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+      }
+
+      body {
+        background: var(--bg-gradient);
+        color: var(--text-color);
+        min-height: 100vh;
+        padding: 2rem 1rem 0 1rem;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .container {
+        max-width: 1000px;
+        margin: 0 auto;
+        flex: 1; /* Pushes footer to the bottom */
+        width: 100%;
+      }
+
+      /* Modern Hero Section */
+      header {
+        text-align: center;
+        margin-bottom: 3.5rem;
+        padding-top: 1rem;
+      }
+
+      .hero-title {
+        font-size: 3.5rem;
+        font-weight: 800;
+        letter-spacing: -1.5px;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(to right, #60a5fa, #a78bfa);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 0 4px 20px rgba(96, 165, 250, 0.2);
+      }
+
+      .hero-subtitle {
+        font-size: 1.1rem;
+        color: rgba(255, 255, 255, 0.7);
+        max-width: 600px;
+        margin: 0 auto;
+        line-height: 1.6;
+      }
+
+      .glass-panel {
+        background: var(--glass-bg);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: var(--card-shadow);
+        margin-bottom: 2rem;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+      }
+
+      .grid-4 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-top: 1.5rem;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        opacity: 0.9;
+        letter-spacing: 0.5px;
+      }
+
+      input,
+      textarea {
+        background: var(--input-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 8px;
+        padding: 0.75rem;
+        color: var(--text-color);
+        font-size: 1rem;
+        outline: none;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+      }
+
+      input::placeholder,
+      textarea::placeholder {
+        color: rgba(255, 255, 255, 0.3);
+      }
+
+      input:focus,
+      textarea:focus {
+        border-color: var(--btn-hover);
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 120px;
+      }
+
+      .help-text {
+        font-size: 0.75rem;
+        opacity: 0.6;
+      }
+
+      button {
+        background: var(--btn-primary);
+        color: var(--btn-text);
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          transform 0.2s,
+          background 0.2s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+      }
+
+      button:hover {
+        background: var(--btn-hover);
+        transform: translateY(-2px);
+      }
+
+      button.secondary {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--glass-border);
+        color: var(--text-color);
+      }
+
+      button.secondary:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .actions {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        margin: 2.5rem 0;
+      }
+
+      /* Results Section */
+      #results {
+        display: none;
+        animation: fadeIn 0.5s ease-out;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .team-card {
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.02);
+      }
+
+      .team-header {
+        border-bottom: 2px solid var(--glass-border);
+        padding-bottom: 1rem;
+        margin-bottom: 1rem;
+        text-align: center;
+      }
+
+      .team-header h2 {
+        font-size: 1.6rem;
+        color: var(--btn-hover);
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+      }
+
+      .position-group {
+        margin-bottom: 1.2rem;
+      }
+
+      .position-group h4 {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        opacity: 0.6;
+        margin-bottom: 0.5rem;
+        color: #93c5fd;
+      }
+
+      .player-list {
+        list-style: none;
+      }
+
+      .player-list li {
+        padding: 0.4rem 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        font-size: 0.95rem;
+      }
+
+      .player-list li:last-child {
+        border-bottom: none;
+      }
+
+      .captain-row {
+        color: #fbbf24; /* Golden color for the captain */
+        font-weight: 600;
+      }
+
+      /* Footer */
+      footer {
+        text-align: center;
+        padding: 2rem 1rem;
+        margin-top: 3rem;
+        border-top: 1px solid var(--glass-border);
+        font-size: 0.85rem;
+        color: rgba(255, 255, 255, 0.5);
+        letter-spacing: 0.5px;
+      }
+
+      @media (max-width: 768px) {
+        .grid-2 {
+          grid-template-columns: 1fr;
+        }
+        .grid-4 {
+          grid-template-columns: 1fr;
+        }
+        .hero-title {
+          font-size: 2.5rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1 class="hero-title">Team Shuffler</h1>
+        <p class="hero-subtitle">
+          Instantly generate perfectly balanced squads. Enter your captains and
+          players, and let the algorithm do the heavy lifting.
+        </p>
+      </header>
+
+      <main>
+        <section class="glass-panel">
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Captain A</label>
+              <input type="text" id="capA" placeholder="e.g. Sarafat" />
+            </div>
+            <div class="form-group">
+              <label>Captain B</label>
+              <input type="text" id="capB" placeholder="e.g. Rahat" />
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div class="form-group">
+              <label>Goalkeepers (GK)</label>
+              <textarea id="gk" placeholder="Enter names..."></textarea>
+              <span class="help-text">Comma or newline separated</span>
+            </div>
+            <div class="form-group">
+              <label>Defenders (DEF)</label>
+              <textarea id="def" placeholder="Enter defenders..."></textarea>
+            </div>
+            <div class="form-group">
+              <label>Midfielders (MID)</label>
+              <textarea id="mid" placeholder="Enter midfielders..."></textarea>
+            </div>
+            <div class="form-group">
+              <label>Forwards (FWD)</label>
+              <textarea id="fwd" placeholder="Enter forwards..."></textarea>
+            </div>
+          </div>
+        </section>
+
+        <div class="actions">
+          <button
+            id="shuffleBtn"
+            style="
+              font-size: 1.1rem;
+              padding: 1rem 3rem;
+              box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+            "
+          >
+            🎲 Shuffle Teams
+          </button>
+        </div>
+
+        <section id="results">
+          <div
+            class="actions"
+            style="
+              margin-top: 0;
+              margin-bottom: 1.5rem;
+              justify-content: flex-end;
+            "
+          >
+            <button id="reshuffleBtn" class="secondary">🔄 Reshuffle</button>
+            <button id="copyBtn" class="secondary">📋 Copy to Clipboard</button>
+          </div>
+
+          <div class="grid-2">
+            <div class="team-card" id="cardA">
+              <div class="team-header">
+                <h2 id="teamNameA">Team A</h2>
+              </div>
+              <div id="contentA"></div>
+            </div>
+
+            <div class="team-card" id="cardB">
+              <div class="team-header">
+                <h2 id="teamNameB">Team B</h2>
+              </div>
+              <div id="contentB"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer>&copy; 2026 Sheikh Sarafat Hossain. All rights reserved.</footer>
+
+    <script>
+      // --- Logic & Algorithms ---
+
+      // Fisher-Yates Shuffle
+      function shuffleArray(array) {
+        let currentIndex = array.length,
+          randomIndex;
+        while (currentIndex > 0) {
+          randomIndex = Math.floor(Math.random() * currentIndex);
+          currentIndex--;
+          [array[currentIndex], array[randomIndex]] = [
+            array[randomIndex],
+            array[currentIndex],
+          ];
+        }
+        return array;
+      }
+
+      // Parse input string into a clean array
+      function parseInput(input) {
+        if (!input) return [];
+        return input
+          .split(/[\n,]+/)
+          .map((p) => p.trim())
+          .filter((p) => p !== "");
+      }
+
+      // Distribute array of players into two teams alternately
+      function distributePlayers(players) {
+        const shuffled = shuffleArray([...players]);
+        const teamA = [];
+        const teamB = [];
+        shuffled.forEach((player, index) => {
+          if (index % 2 === 0) teamA.push(player);
+          else teamB.push(player);
+        });
+        return { teamA, teamB };
+      }
+
+      // --- DOM Elements ---
+      const elements = {
+        capA: document.getElementById("capA"),
+        capB: document.getElementById("capB"),
+        gk: document.getElementById("gk"),
+        def: document.getElementById("def"),
+        mid: document.getElementById("mid"),
+        fwd: document.getElementById("fwd"),
+        shuffleBtn: document.getElementById("shuffleBtn"),
+        reshuffleBtn: document.getElementById("reshuffleBtn"),
+        copyBtn: document.getElementById("copyBtn"),
+        resultsSection: document.getElementById("results"),
+        teamNameA: document.getElementById("teamNameA"),
+        teamNameB: document.getElementById("teamNameB"),
+        contentA: document.getElementById("contentA"),
+        contentB: document.getElementById("contentB"),
+      };
+
+      // --- Main Actions ---
+
+      function generateTeams() {
+        // Parse Inputs
+        const players = {
+          GK: parseInput(elements.gk.value),
+          DEF: parseInput(elements.def.value),
+          MID: parseInput(elements.mid.value),
+          FWD: parseInput(elements.fwd.value),
+        };
+
+        // Distribute Players
+        const generatedTeams = {
+          TeamA: {},
+          TeamB: {},
+        };
+
+        // For each position, shuffle and split
+        for (const [pos, list] of Object.entries(players)) {
+          const { teamA, teamB } = distributePlayers(list);
+          // Randomize which team gets the "extra" player if the list is odd
+          if (Math.random() > 0.5 && teamA.length !== teamB.length) {
+            generatedTeams.TeamA[pos] = teamB;
+            generatedTeams.TeamB[pos] = teamA;
+          } else {
+            generatedTeams.TeamA[pos] = teamA;
+            generatedTeams.TeamB[pos] = teamB;
+          }
+        }
+
+        renderResults(generatedTeams);
+      }
+
+      function renderResults(teams) {
+        // Fallback to "A" and "B" if input is left blank
+        const capA = elements.capA.value.trim() || "A";
+        const capB = elements.capB.value.trim() || "B";
+
+        // Update Dynamic Team Names
+        elements.teamNameA.textContent = `Team ${capA}`;
+        elements.teamNameB.textContent = `Team ${capB}`;
+
+        const buildHTML = (teamData, captainName) => {
+          // Start the HTML by injecting the captain directly into the player list
+          let html = `
+                <div class="position-group">
+                    <h4>Captain (1)</h4>
+                    <ul class="player-list">
+                        <li class="captain-row">👑 ${captainName}</li>
+                    </ul>
+                </div>
+            `;
+
+          for (const [pos, players] of Object.entries(teamData)) {
+            if (players.length > 0) {
+              html += `
+                        <div class="position-group">
+                            <h4>${pos} (${players.length})</h4>
+                            <ul class="player-list">
+                                ${players.map((p) => `<li>${p}</li>`).join("")}
+                            </ul>
+                        </div>
+                    `;
+            }
+          }
+          return html;
+        };
+
+        elements.contentA.innerHTML = buildHTML(teams.TeamA, capA);
+        elements.contentB.innerHTML = buildHTML(teams.TeamB, capB);
+
+        elements.resultsSection.style.display = "block";
+
+        // Force small reflow to restart animation
+        elements.resultsSection.style.animation = "none";
+        elements.resultsSection.offsetHeight;
+        elements.resultsSection.style.animation = "fadeIn 0.5s ease-out";
+      }
+
+      function formatForClipboard() {
+        const getTeamText = (cardId) => {
+          const card = document.getElementById(cardId);
+          const title = card.querySelector(".team-header h2").innerText;
+          let text = `${title}\n-------------------\n`;
+
+          const groups = card.querySelectorAll(".position-group");
+          groups.forEach((group) => {
+            text += `${group.querySelector("h4").innerText}\n`;
+            const players = group.querySelectorAll("li");
+            players.forEach((p) => (text += `- ${p.innerText}\n`));
+            text += "\n";
+          });
+          return text;
+        };
+
+        return `${getTeamText("cardA")}===================\n\n${getTeamText("cardB")}`;
+      }
+
+      // --- Event Listeners ---
+
+      elements.shuffleBtn.addEventListener("click", () => {
+        elements.shuffleBtn.innerText = "🎲 Generating...";
+        setTimeout(() => {
+          generateTeams();
+          elements.shuffleBtn.innerText = "🎲 Shuffle Teams";
+          elements.resultsSection.scrollIntoView({ behavior: "smooth" });
+        }, 300);
+      });
+
+      elements.reshuffleBtn.addEventListener("click", generateTeams);
+
+      elements.copyBtn.addEventListener("click", () => {
+        const text = formatForClipboard();
+        navigator.clipboard.writeText(text).then(() => {
+          const originalText = elements.copyBtn.innerText;
+          elements.copyBtn.innerText = "✅ Copied!";
+          setTimeout(() => (elements.copyBtn.innerText = originalText), 2000);
+        });
+      });
+    </script>
+  </body>
+</html>
